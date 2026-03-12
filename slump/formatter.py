@@ -340,7 +340,7 @@ class MarkdownFormatter:
                     lines.append(f"> {att_line}")
             return "\n".join(lines) + "\n"
         else:
-            result = f"**{username}** ({time_str}){edited}\n{text}"
+            result = f"**{username}** ({time_str}){thread_marker}{edited}\n{text}"
             if reactions:
                 result += reactions
             if attachments:

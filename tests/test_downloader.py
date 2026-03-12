@@ -114,15 +114,18 @@ class TestAttachmentDownloader:
             size=100,
         )
 
-        # Mock response
-        mock_response = AsyncMock()
+        # Mock response with proper async context manager
+        mock_response = MagicMock()
         mock_response.status = 200
-        mock_response.content.iter_chunked = AsyncMock(
-            return_value=AsyncIterator([b"Hello, World!"])
-        )
+        mock_response.content.iter_chunked.return_value = AsyncIterator([b"Hello, World!"])
 
-        mock_session = AsyncMock()
-        mock_session.get.return_value.__aenter__.return_value = mock_response
+        # Create async context manager mock
+        mock_cm = MagicMock()
+        mock_cm.__aenter__ = AsyncMock(return_value=mock_response)
+        mock_cm.__aexit__ = AsyncMock(return_value=None)
+
+        mock_session = MagicMock()
+        mock_session.get.return_value = mock_cm
 
         result = await downloader._download_file(mock_session, attachment)
 
@@ -142,11 +145,15 @@ class TestAttachmentDownloader:
             size=100,
         )
 
-        mock_response = AsyncMock()
+        mock_response = MagicMock()
         mock_response.status = 404
 
-        mock_session = AsyncMock()
-        mock_session.get.return_value.__aenter__.return_value = mock_response
+        mock_cm = MagicMock()
+        mock_cm.__aenter__ = AsyncMock(return_value=mock_response)
+        mock_cm.__aexit__ = AsyncMock(return_value=None)
+
+        mock_session = MagicMock()
+        mock_session.get.return_value = mock_cm
 
         result = await downloader._download_file(mock_session, attachment)
 
@@ -170,14 +177,16 @@ class TestAttachmentDownloader:
             size=100,
         )
 
-        mock_response = AsyncMock()
+        mock_response = MagicMock()
         mock_response.status = 200
-        mock_response.content.iter_chunked = AsyncMock(
-            return_value=AsyncIterator([b"New content"])
-        )
+        mock_response.content.iter_chunked.return_value = AsyncIterator([b"New content"])
 
-        mock_session = AsyncMock()
-        mock_session.get.return_value.__aenter__.return_value = mock_response
+        mock_cm = MagicMock()
+        mock_cm.__aenter__ = AsyncMock(return_value=mock_response)
+        mock_cm.__aexit__ = AsyncMock(return_value=None)
+
+        mock_session = MagicMock()
+        mock_session.get.return_value = mock_cm
 
         result = await downloader._download_file(mock_session, attachment)
 
